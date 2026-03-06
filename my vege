@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>べじたいぷ診断 | 農業イベント診断</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap');
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #fdfdf0;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #16a34a, #22c55e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .option-card:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 text-center animate__animated animate__fadeIn">
+        <div class="mb-6 text-6xl">🥗</div>
+        <h1 class="text-3xl font-extrabold mb-4 gradient-text">べじたいぷ診断</h1>
+        <p class="text-gray-600 mb-8">あなたの性格を野菜に例えると何？<br>隠れた「ギャップ」や才能を見つけよう。</p>
+        <button onclick="startQuiz()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-2xl transition-all shadow-lg text-xl">
+            診断をはじめる！
+        </button>
+        <p class="text-xs text-gray-400 mt-4 text-center">今のあなたにぴったりの農業体験もわかるよ</p>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="hidden max-w-md w-full bg-white rounded-3xl shadow-2xl p-6 animate__animated animate__fadeIn">
+        <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+            <div id="progress-bar" class="bg-green-500 h-2 rounded-full transition-all" style="width: 0%"></div>
+        </div>
+        <div id="question-container">
+            <span id="question-number" class="text-green-600 font-bold text-sm">Q1 / 10</span>
+            <h2 id="question-text" class="text-xl font-bold mt-2 mb-6 text-gray-800 h-16"></h2>
+            <div class="space-y-3">
+                <button onclick="selectOption('A')" id="option-a" class="option-card w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-green-500 hover:bg-green-50 transition-all font-medium text-gray-700"></button>
+                <button onclick="selectOption('B')" id="option-b" class="option-card w-full p-4 border-2 border-gray-100 rounded-2xl text-left hover:border-green-500 hover:bg-green-50 transition-all font-medium text-gray-700"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="hidden max-w-md w-full rounded-3xl shadow-2xl overflow-hidden animate__animated animate__zoomIn">
+        <div id="result-header-bg" class="p-8 text-center">
+            <p class="text-gray-800 font-bold mb-1 opacity-70">あなたは、、</p>
+            <p id="result-tagline" class="text-lg font-bold text-gray-700 mb-1"></p>
+            <h1 id="result-title" class="text-4xl font-black mb-4 text-gray-800"></h1>
+            <div id="result-image" class="text-8xl mb-6 drop-shadow-lg"></div>
+        </div>
+        
+        <div class="bg-white p-8">
+            <div class="bg-white border-2 border-gray-100 p-6 rounded-2xl mb-6 shadow-sm">
+                <p id="result-desc" class="text-gray-700 text-base leading-relaxed text-center"></p>
+            </div>
+
+            <div class="border-t border-dashed border-gray-200 pt-6 mb-6">
+                <h3 class="font-bold text-gray-800 mb-3 text-sm italic">相性抜群の農業体験：</h3>
+                <div id="event-card" class="bg-gray-50 border-2 border-gray-200 p-4 rounded-2xl flex items-center">
+                    <div class="text-3xl mr-4" id="event-icon">🎊</div>
+                    <div>
+                        <p id="event-name" class="font-bold text-gray-800 text-sm"></p>
+                        <p class="text-[10px] text-gray-500 mt-1">#初心者歓迎 #あなたの個性を活かす</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mb-4">
+                <button onclick="location.reload()" class="flex-1 bg-gray-100 text-gray-600 font-bold py-3 rounded-xl hover:bg-gray-200 transition-all text-sm">再診断</button>
+                <button onclick="shareResult()" class="flex-1 bg-blue-500 text-white font-bold py-3 rounded-xl hover:bg-blue-600 transition-all text-sm">結果をシェア</button>
+            </div>
+            
+            <button onclick="mockEventJoin()" class="w-full bg-green-600 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-green-700 transition-all flex items-center justify-center">
+                <span>体験イベントを探す</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "週末の過ごし方は？", a: "友達とワイワイ盛り上がりたい！", b: "自分のお気に入りスポットでゆっくり", type: "EI" },
+            { q: "得意なスタイルは？", a: "体を動かしてリフレッシュ！", b: "集中して丁寧に仕上げたい", type: "PS" },
+            { q: "新しい発見があったら？", a: "みんなにすぐシェアしたい", b: "自分の中でじっくり味わいたい", type: "EI" },
+            { q: "気になるのはどっち？", a: "活気あふれるマルシェ", b: "静かな貸切農園", type: "EI" },
+            { q: "作業するとしたら？", a: "パワフルにどんどん進める", b: "パズルのようにきれいに並べる", type: "PS" },
+            { q: "イベントに期待することは？", a: "新しい出会いや発見！", b: "確かな技術や知識の習得", type: "LM" },
+            { q: "どちらの景色が好き？", a: "どこまでも続く広い畑", b: "秘密基地のようなビニールハウス", type: "AG" },
+            { q: "食べ物を買うときは？", a: "直感で美味しそうなもの！", b: "産地や育て方をチェックしちゃう", type: "LM" },
+            { q: "将来の夢に近いのは？", a: "クリエイティブに新しい挑戦", b: "伝統あるものを守り続ける", type: "AG" },
+            { q: "休日の理想は？", a: "太陽の下でアクティブに！", b: "快適な空間でスマートに", type: "PS" }
+        ];
+
+        let currentQuestion = 0;
+        let scores = { E:0, I:0, P:0, S:0, L:0, M:0, A:0, G:0 };
+
+        function startQuiz() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-number').innerText = `Q${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('option-a').innerText = q.a;
+            document.getElementById('option-b').innerText = q.b;
+            document.getElementById('progress-bar').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+        }
+
+        function selectOption(choice) {
+            const typeKey = questions[currentQuestion].type;
+            const scoreKey = choice === 'A' ? typeKey[0] : typeKey[1];
+            scores[scoreKey]++;
+
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        const resultData = {
+            "IP": { 
+                title: "じゃがいもタイプ", 
+                tagline: "堅実で誠実な",
+                emoji: "🥔", 
+                bg: "#f3e5ab",
+                desc: "じゃがいもタイプのあなたは、周囲からの信頼が厚い安定感を持つ一方で、内心では不安やギャップを抱えやすい繊細な一面や、自信を模索する一面もある、ギャップのある性格です。", 
+                event: "じっくり育てる！本格土作り体験", 
+                icon: "🌱" 
+            },
+            "IS": { 
+                title: "こまつなタイプ", 
+                tagline: "そっと支える",
+                emoji: "🥬", 
+                bg: "#dcedc8",
+                desc: "小松菜タイプのあなたは、控えめで前に出ることは少ないものの、周囲をさりげなく支える安定感と優しさを持つ一方で、内心では自分の気持ちを後回しにしてしまう不安や、本音をうまく伝えられないもどかしさを抱えやすい繊細な一面や、少しずつ自信を育てようとする一面もある、静かな強さとやわらかさが同居するギャップのある性格です。", 
+                event: "地元の野菜をレスキュー！収穫お手伝い", 
+                icon: "🤲" 
+            },
+            "ES": { 
+                title: "なすタイプ", 
+                tagline: "適応力のある",
+                emoji: "🍆", 
+                bg: "#e1bee7",
+                desc: "なすタイプのあなたは、落ち着いた雰囲気と柔軟さでどんな場にも自然となじむ一方で、実は人一倍まわりの空気に敏感で、傷つきやすい繊細さや自分の本音を探り続ける一面もある、静かな適応力と揺れ動く感情が同居するギャップのある性格です。", 
+                event: "おしゃれなカフェ×農家コラボマルシェ", 
+                icon: "☕" 
+            },
+            "EP": { 
+                title: "トウモロコシタイプ", 
+                tagline: "エネルギッシュな",
+                emoji: "🌽", 
+                bg: "#fff9c4",
+                desc: "トウモロコシタイプのあなたは、周囲を明るく照らす太陽のような存在。みんなを引っ張る力強さと、時に見せる熱い想いが魅力です。何事にも真っ直ぐ突き進む情熱家です。", 
+                event: "みんなでワイワイ！収穫＆BBQ", 
+                icon: "🔥" 
+            },
+            "default": { 
+                title: "とまとタイプ", 
+                tagline: "愛される",
+                emoji: "🍅", 
+                bg: "#ffcdd2",
+                desc: "あなたは親しみやすく、誰からも好かれる魅力の持ち主。場を明るくするセンスと、物事を器用にこなす才能を持っています。", 
+                event: "映える！ミニトマト狩りツアー", 
+                icon: "📸" 
+            }
+        };
+
+        function showResult() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+
+            let type = "";
+            type += scores.E >= scores.I ? "E" : "I";
+            type += scores.P >= scores.S ? "P" : "S";
+
+            const data = resultData[type] || resultData["default"];
+
+            document.getElementById('result-header-bg').style.backgroundColor = data.bg;
+            document.getElementById('result-tagline').innerText = data.tagline;
+            document.getElementById('result-title').innerText = data.title;
+            document.getElementById('result-image').innerText = data.emoji;
+            document.getElementById('result-desc').innerText = data.desc;
+            document.getElementById('event-name').innerText = data.event;
+            document.getElementById('event-icon').innerText = data.icon;
+        }
+
+        function shareResult() {
+            const title = document.getElementById('result-title').innerText;
+            const text = `私のべじたいぷは【${title}】でした！あなたを野菜に例えると何？ #べじたいぷ診断 #農業体験`;
+            alert("✨ SNSシェア用テキストを作成しました：\n\n" + text);
+        }
+
+        function mockEventJoin() {
+            alert("✨ あなたのタイプにぴったりの農業イベントを検索中...\n\n(※実際の運用では地域別のイベントページへ遷移します)");
+        }
+    </script>
+</body>
+</html>
